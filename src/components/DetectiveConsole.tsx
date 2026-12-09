@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { AgentName, AgentTraceEvent } from "@/lib/types";
+import { useModalBehavior } from "@/lib/useModalBehavior";
 
 interface DetectiveConsoleProps {
   traces: AgentTraceEvent[];
@@ -82,6 +83,8 @@ export function DetectiveConsole({
   highlightedRunId,
 }: DetectiveConsoleProps) {
   const latestAgent = traces[0]?.agent;
+
+  useModalBehavior(isOpen, onClose);
 
   return (
     <AnimatePresence>
@@ -184,7 +187,7 @@ export function DetectiveConsole({
                           <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
                         )}
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                         {i + 1}. {agentName.replace("Agent", "")}
                       </span>
                     </div>
@@ -227,7 +230,7 @@ export function DetectiveConsole({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold ${meta.badge}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${meta.badge}`}
                         >
                           <Icon className="w-3 h-3" />
                           {trace.agent}
@@ -247,7 +250,7 @@ export function DetectiveConsole({
                       <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed font-mono">
                         {trace.detail}
                       </p>
-                      <div className="mt-1.5 text-[10px] font-mono text-slate-400">
+                      <div className="mt-1.5 text-[11px] font-mono text-slate-400">
                         {new Date(trace.timestamp).toLocaleTimeString()}
                       </div>
                     </motion.div>

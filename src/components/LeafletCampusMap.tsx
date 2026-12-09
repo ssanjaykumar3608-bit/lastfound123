@@ -7,7 +7,7 @@ import { Layers, LocateFixed, RotateCcw } from "lucide-react";
 import { CAMPUS_ZONES, CAMPUS_ZONE_LIST } from "@/lib/campusGraph";
 import { CampusZoneId, MatchRecord, PublicLostFoundItem } from "@/lib/types";
 
-export type MapBasemapStyle = "voyager" | "street" | "satellite";
+export type MapBasemapStyle = "street" | "topo" | "satellite";
 
 interface LeafletCampusMapProps {
   items: PublicLostFoundItem[];
@@ -22,15 +22,15 @@ const BASEMAPS: Record<
   MapBasemapStyle,
   { label: string; url: string; attribution: string }
 > = {
-  voyager: {
-    label: "Clean",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-  },
   street: {
     label: "Street",
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: "&copy; OpenStreetMap contributors",
+  },
+  topo: {
+    label: "Terrain",
+    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    attribution: "&copy; OpenStreetMap &copy; OpenTopoMap",
   },
   satellite: {
     label: "Satellite",
@@ -63,10 +63,10 @@ function getItemCoordinates(
   const zone = CAMPUS_ZONES[item.zoneId];
   const angle =
     (indexInZone / Math.max(1, totalInZone)) * Math.PI * 2 +
-    (item.type === "lost" ? 0.4 : 1.9);
-  const radius = 0.00052;
+    (item.type === "lost" ? 0.65 : 2.35);
+  const radius = 0.00088;
   return [
-    zone.lat + Math.sin(angle) * radius * 0.72,
+    zone.lat + Math.sin(angle) * radius * 0.78,
     zone.lng + Math.cos(angle) * radius,
   ];
 }
@@ -85,8 +85,8 @@ export default function LeafletCampusMap({
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
 
-  const [basemap, setBasemap] = useState<MapBasemapStyle>("voyager");
-  const [showItemPins, setShowItemPins] = useState(true);
+  const [basemap, setBasemap] = useState<MapBasemapStyle>("street");
+  const [showItemPins, setShowItemPins] = useState(false);
   const [showMatchLinks, setShowMatchLinks] = useState(true);
 
   const onSelectZoneRef = useRef(onSelectZone);
@@ -148,8 +148,8 @@ export default function LeafletCampusMap({
       scrollWheelZoom: false,
     });
 
-    const initialTile = L.tileLayer(BASEMAPS.voyager.url, {
-      attribution: BASEMAPS.voyager.attribution,
+    const initialTile = L.tileLayer(BASEMAPS.street.url, {
+      attribution: BASEMAPS.street.attribution,
       maxZoom: 19,
     }).addTo(map);
 
@@ -273,12 +273,16 @@ export default function LeafletCampusMap({
         fillOpacity: isSelected ? 0.2 : 0.1,
       }).addTo(group);
 
-      // Compute item pin coords + optionally draw individual item pins
+      // Compute item pin coords + draw individual pins when toggled or when zoomed into a zone
+      const shouldShowPinsForZone =
+        (showItemPins && (selectedZone === "all" || isSelected)) ||
+        isSelected;
+
       zoneItems.forEach((item, idx) => {
         const coords = getItemCoordinates(item, idx, zoneItems.length);
         itemCoordMap.set(item.id, coords);
 
-        if (showItemPins && (selectedZone === "all" || isSelected)) {
+        if (shouldShowPinsForZone) {
           const isLost = item.type === "lost";
           const pinHtml = `<button type="button" style="
             transform:translate(-50%,-50%);
@@ -385,6 +389,16 @@ export default function LeafletCampusMap({
     if (showMatchLinks) {
       for (const match of matches) {
         if (match.compositeScore < 75) continue;
+        const lostObj = items.find((i) => i.id === match.lostItemId);
+        const foundObj = items.find((i) => i.id === match.foundItemId);
+        if (!lostObj || !foundObj) continue;
+
+        const sameZone = lostObj.zoneId === foundObj.zoneId;
+        // On overview, skip same-zone arcs so badges don't sit on top of zone cards; show them when zoomed in or Item Pins enabled
+        if (sameZone && selectedZone !== lostObj.zoneId && !showItemPins) {
+          continue;
+        }
+
         const cLost = itemCoordMap.get(match.lostItemId);
         const cFound = itemCoordMap.get(match.foundItemId);
         if (!cLost || !cFound) continue;
@@ -395,7 +409,7 @@ export default function LeafletCampusMap({
           opacity: 0.85,
         }).addTo(group);
 
-        const midLat = (cLost[0] + cFound[0]) / 2;
+        const midLat = (cLost[0] + cFound[0]) / 2 + (sameZone ? 0.00055 : 0.00045);
         const midLng = (cLost[1] + cFound[1]) / 2;
 
         const badgeHtml = `<button type="button" style="
@@ -443,35 +457,39 @@ export default function LeafletCampusMap({
   }, [selectedZone]);
 
   return (
-    <div className="relative w-full h-[310px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+    <div className="relative w-full h-[310px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-950">
       <div ref={containerRef} className="w-full h-full" />
 
-      {/* Top-Right Basemap Switcher & Camera Controls */}
-      <div className="absolute top-2.5 right-2.5 z-[400] flex flex-wrap items-center justify-end gap-1.5">
-        <div className="inline-flex rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 p-0.5 shadow-sm">
-          {(Object.keys(BASEMAPS) as MapBasemapStyle[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setBasemap(key)}
-              className={`px-2 py-1 rounded-md text-[10px] font-semibold transition-colors ${
-                basemap === key
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              }`}
-            >
-              {BASEMAPS[key].label}
-            </button>
-          ))}
-        </div>
+      {/* Top-Right Cohesive Glassmorphic Basemap & Camera Bar */}
+      <div className="absolute top-2.5 right-2.5 z-[400] inline-flex flex-wrap items-center gap-1 rounded-xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-1 shadow-lg">
+        {(Object.keys(BASEMAPS) as MapBasemapStyle[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setBasemap(key)}
+            className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${
+              basemap === key
+                ? "bg-blue-600 text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10"
+            }`}
+          >
+            {BASEMAPS[key].label}
+          </button>
+        ))}
+
+        <span
+          aria-hidden
+          className="h-4 w-px bg-slate-200 dark:bg-white/10 mx-0.5"
+        />
 
         <button
           type="button"
           onClick={handleLocateMe}
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
           title="Locate my position"
+          aria-label="Locate my position"
         >
-          <LocateFixed className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+          <LocateFixed className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
         </button>
 
         <button
@@ -480,7 +498,7 @@ export default function LeafletCampusMap({
             onSelectZone("all");
             fitAllZones();
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors"
           title="Fit all 6 campus zones"
         >
           <RotateCcw className="w-3 h-3" />
@@ -488,15 +506,15 @@ export default function LeafletCampusMap({
         </button>
       </div>
 
-      {/* Bottom-Left Layer Toggles & Legend */}
-      <div className="absolute bottom-2.5 left-2.5 z-[400] flex flex-wrap items-center gap-1.5">
+      {/* Bottom-Left Cohesive Glassmorphic Layer & Legend Pill Bar */}
+      <div className="absolute bottom-2.5 left-2.5 z-[400] inline-flex flex-wrap items-center gap-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200/80 dark:border-white/10 px-2 py-1 shadow-lg">
         <button
           type="button"
           onClick={() => setShowItemPins((v) => !v)}
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border shadow-sm transition-colors ${
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${
             showItemPins
-              ? "bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-500"
-              : "bg-white/92 dark:bg-slate-900/92 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+              ? "bg-slate-900 text-white dark:bg-blue-600 shadow-sm"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10"
           }`}
         >
           <Layers className="w-3 h-3" />
@@ -506,20 +524,20 @@ export default function LeafletCampusMap({
         <button
           type="button"
           onClick={() => setShowMatchLinks((v) => !v)}
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border shadow-sm transition-colors ${
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${
             showMatchLinks
-              ? "bg-emerald-600 text-white border-emerald-600"
-              : "bg-white/92 dark:bg-slate-900/92 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10"
           }`}
         >
           <span>Match Links</span>
         </button>
 
-        <div className="hidden sm:flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-300 bg-white/92 dark:bg-slate-900/92 px-2.5 py-1 rounded-full border border-slate-200/80 dark:border-slate-800 shadow-sm font-mono">
+        <div className="hidden sm:flex items-center gap-1.5 pl-1.5 border-l border-slate-200/80 dark:border-white/10 text-[10px] font-mono pr-1">
           <span className="text-rose-600 dark:text-rose-400 font-bold">
             L=Lost
           </span>
-          <span>·</span>
+          <span className="text-slate-400">·</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-bold">
             F=Found
           </span>

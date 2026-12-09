@@ -9,8 +9,11 @@ import { CampusZoneId, MatchRecord, PublicLostFoundItem } from "@/lib/types";
 const LeafletCampusMap = dynamic(() => import("./LeafletCampusMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[290px] sm:h-[310px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 flex items-center justify-center text-xs text-slate-500">
-      Loading interactive Leaflet campus map...
+    <div
+      role="status"
+      className="w-full h-[290px] sm:h-[310px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 flex items-center justify-center text-sm text-slate-500 animate-pulse"
+    >
+      Loading campus map…
     </div>
   ),
 });
@@ -45,32 +48,41 @@ export function CampusZoneMap({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+    <div className="surface p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-              Campus Spatiotemporal Zone Map (Leaflet)
+            <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              Campus zone map
             </h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Click a campus map marker or zone pill to filter active cases &amp;
-            view its handoff security desk.
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Select a marker or zone to filter cases and see its pickup desk.
           </p>
         </div>
 
-        {/* Zone Quick Pills */}
+        {/* Tactile Zone Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => onSelectZone("all")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+            aria-pressed={selectedZone === "all"}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.97] border ${
               selectedZone === "all"
-                ? "bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-500"
-                : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700"
+                ? "bg-slate-900 text-white border-slate-900 shadow-sm dark:bg-blue-600 dark:border-blue-500"
+                : "bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-white/10"
             }`}
           >
-            All Zones ({items.filter((i) => i.status !== "Recovered").length})
+            <span>All Zones</span>
+            <span
+              className={`font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded-full ${
+                selectedZone === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+              }`}
+            >
+              {items.filter((i) => i.status !== "Recovered").length}
+            </span>
           </button>
           {CAMPUS_ZONE_LIST.map((zone) => {
             const counts = getZoneCounts(zone.id);
@@ -79,16 +91,27 @@ export function CampusZoneMap({
               <button
                 key={zone.id}
                 onClick={() => onSelectZone(active ? "all" : zone.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.97] border ${
                   active
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800"
+                    ? "bg-blue-600 text-white border-blue-500 shadow-sm shadow-blue-500/25 ring-2 ring-blue-500/20"
+                    : "bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-950/70 dark:hover:bg-slate-800/80 dark:text-slate-300 dark:border-white/10"
                 }`}
               >
-                {zone.shortName}
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: active ? "#ffffff" : zone.color }}
+                />
+                <span>{zone.shortName}</span>
                 {counts.total > 0 && (
-                  <span className="ml-1 font-mono opacity-75">
-                    ({counts.total})
+                  <span
+                    className={`font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded-full ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                    }`}
+                  >
+                    {counts.total}
                   </span>
                 )}
               </button>
@@ -97,7 +120,7 @@ export function CampusZoneMap({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Interactive Leaflet Map */}
         <div className="lg:col-span-8">
           <LeafletCampusMap
@@ -111,7 +134,7 @@ export function CampusZoneMap({
         </div>
 
         {/* Selected Zone Intelligence Card */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-4 rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 p-4 flex flex-col justify-between gap-3.5">
           {activeZoneNode ? (
             <>
               <div>
@@ -133,7 +156,7 @@ export function CampusZoneMap({
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   {activeZoneNode.description}
                 </p>
-                <p className="mt-1.5 text-[10px] font-mono text-slate-400">
+                <p className="mt-1.5 text-[11px] font-mono text-slate-400">
                   GPS: {activeZoneNode.lat.toFixed(4)},{" "}
                   {activeZoneNode.lng.toFixed(4)}
                 </p>

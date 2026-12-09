@@ -17,6 +17,7 @@ import {
   ExtractedAttributes,
   ItemType,
 } from "@/lib/types";
+import { useModalBehavior } from "@/lib/useModalBehavior";
 
 interface SmartIntakeModalProps {
   mode: ItemType;
@@ -92,6 +93,11 @@ export function SmartIntakeModal({
   const [visionAttributes, setVisionAttributes] =
     useState<ExtractedAttributes | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Escape closes the form (what you typed is kept); not while submitting.
+  useModalBehavior(isOpen, () => {
+    if (!isSubmitting) onClose();
+  });
 
   if (!isOpen) return null;
 
@@ -178,7 +184,12 @@ export function SmartIntakeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="intake-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -202,14 +213,19 @@ export function SmartIntakeModal({
             >
               {mode === "lost" ? "Lost Item Report" : "Found Item Submission"}
             </span>
-            <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+            <h2
+              id="intake-modal-title"
+              className="mt-1 text-lg font-bold text-slate-900 dark:text-white"
+            >
               {mode === "lost"
                 ? "Report a Lost Item to Detective AI"
                 : "Log a Found Item for Owner Matching"}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close form"
             className="p-2 rounded-lg text-slate-500 hover:bg-white/70 dark:hover:bg-slate-800"
           >
             <X className="w-5 h-5" />
@@ -320,7 +336,7 @@ export function SmartIntakeModal({
                     VisionAgent Extracted Attributes
                   </span>
                   {visionAttributes.piiDetected && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                       PII Auto-Masked
                     </span>
                   )}

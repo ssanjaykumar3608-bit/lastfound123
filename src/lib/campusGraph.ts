@@ -27,8 +27,8 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     deskHours: "07:00 – 23:00 Daily",
     mapX: 25,
     mapY: 28,
-    lat: 37.4272,
-    lng: -122.167,
+    lat: 37.4282,
+    lng: -122.1682,
     color: "#3b82f6",
     neighbors: {
       "library-cafe": 1,
@@ -47,8 +47,8 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     deskHours: "07:00 – 23:00 Daily",
     mapX: 38,
     mapY: 23,
-    lat: 37.4277,
-    lng: -122.1661,
+    lat: 37.4294,
+    lng: -122.1628,
     color: "#06b6d4",
     neighbors: {
       "main-library": 1,
@@ -67,8 +67,8 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     deskHours: "07:30 – 21:30 Mon–Sat",
     mapX: 74,
     mapY: 26,
-    lat: 37.4285,
-    lng: -122.1722,
+    lat: 37.4305,
+    lng: -122.1738,
     color: "#8b5cf6",
     neighbors: {
       "library-cafe": 3,
@@ -87,8 +87,8 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     deskHours: "24/7 Campus Dispatch",
     mapX: 48,
     mapY: 54,
-    lat: 37.4243,
-    lng: -122.1704,
+    lat: 37.4242,
+    lng: -122.1722,
     color: "#f59e0b",
     neighbors: {
       cafeteria: 2,
@@ -108,7 +108,7 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     mapX: 73,
     mapY: 64,
     lat: 37.4248,
-    lng: -122.1678,
+    lng: -122.1652,
     color: "#10b981",
     neighbors: {
       "student-union": 2,
@@ -127,8 +127,8 @@ export const CAMPUS_ZONES: Record<CampusZoneId, CampusZoneNode> = {
     deskHours: "06:00 – 22:30 Daily",
     mapX: 24,
     mapY: 75,
-    lat: 37.4314,
-    lng: -122.162,
+    lat: 37.4316,
+    lng: -122.1592,
     color: "#ef4444",
     neighbors: {
       "student-union": 6,

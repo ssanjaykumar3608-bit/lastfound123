@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { CAMPUS_ZONES } from "@/lib/campusGraph";
 import { AgentTraceEvent, PublicLostFoundItem } from "@/lib/types";
+import { useModalBehavior } from "@/lib/useModalBehavior";
 
 interface ItemDetailModalProps {
   item: PublicLostFoundItem | null;
@@ -25,12 +26,22 @@ export function ItemDetailModal({
   traces,
   onClose,
 }: ItemDetailModalProps) {
+  useModalBehavior(item !== null, onClose);
+
   if (!item) return null;
 
   const relatedTraces = traces.filter((t) => t.relatedItemId === item.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="item-detail-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -44,6 +55,7 @@ export function ItemDetailModal({
           />
           <button
             onClick={onClose}
+            aria-label="Close case details"
             className="absolute top-3 right-3 p-2 rounded-full bg-slate-900/70 text-white hover:bg-slate-900"
           >
             <X className="w-4 h-4" />
@@ -66,7 +78,10 @@ export function ItemDetailModal({
 
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2
+              id="item-detail-title"
+              className="text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+            >
               {item.title}
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -107,7 +122,7 @@ export function ItemDetailModal({
                 VisionAgent Metadata
               </span>
               {item.hasPrivateProof && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300">
                   <Lock className="w-3 h-3" />
                   Private Proof Locked
                 </span>
@@ -144,7 +159,7 @@ export function ItemDetailModal({
             {item.attributes.ocrMasked && (
               <div className="rounded-lg bg-slate-900 text-amber-300 px-3 py-2 font-mono text-[11px] flex items-center justify-between">
                 <span>OCR: {item.attributes.ocrMasked}</span>
-                <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                <span className="text-[11px] text-emerald-400 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
                   PII Safe
                 </span>

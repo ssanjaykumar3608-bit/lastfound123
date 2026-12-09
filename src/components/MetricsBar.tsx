@@ -10,70 +10,74 @@ interface MetricsBarProps {
 }
 
 export function MetricsBar({ metrics }: MetricsBarProps) {
-  const pills = [
+  const stats = [
     {
       label: "Active Lost",
       value: metrics.activeLostReports,
+      sub: "Awaiting match",
       icon: Search,
-      dot: "bg-rose-500",
-      iconClass: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60",
+      topAccent: "border-t-2 border-t-rose-500/85",
+      iconClass:
+        "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 ring-1 ring-rose-200/70 dark:ring-rose-500/20",
     },
     {
       label: "Found Logged",
       value: metrics.foundItemsLogged,
+      sub: "At campus desks",
       icon: PackageCheck,
-      dot: "bg-emerald-500",
+      topAccent: "border-t-2 border-t-emerald-500/85",
       iconClass:
-        "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60",
+        "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 ring-1 ring-emerald-200/70 dark:ring-emerald-500/20",
     },
     {
       label: "AI Matches",
       value: metrics.aiMatchesMade,
+      sub: "High-confidence",
       icon: Sparkles,
-      dot: "bg-blue-500",
-      iconClass: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60",
+      topAccent: "border-t-2 border-t-blue-500/85",
+      iconClass:
+        "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 ring-1 ring-blue-200/70 dark:ring-blue-500/20",
     },
     {
       label: "Avg. Recovery",
       value: `${metrics.avgRecoveryTimeHours}h`,
       sub: `${metrics.recoveredCount} recovered`,
       icon: Clock,
-      dot: "bg-amber-500",
+      topAccent: "border-t-2 border-t-amber-500/85",
       iconClass:
-        "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60",
+        "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 ring-1 ring-amber-200/70 dark:ring-amber-500/20",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-      {pills.map((pill, idx) => {
-        const Icon = pill.icon;
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {stats.map((stat, idx) => {
+        const Icon = stat.icon;
         return (
           <motion.div
-            key={pill.label}
+            key={stat.label}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: idx * 0.04 }}
-            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3.5 py-2.5 shadow-sm"
+            className={`surface h-full min-h-[96px] p-3.5 sm:p-4 flex flex-col justify-between ${stat.topAccent}`}
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className={`p-1.5 rounded-lg shrink-0 ${pill.iconClass}`}>
+            <div className="flex items-start justify-between gap-2.5">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                {stat.label}
+              </span>
+              <span className={`p-1.5 rounded-lg shrink-0 ${stat.iconClass}`}>
                 <Icon className="w-3.5 h-3.5" />
               </span>
-              <div className="min-w-0">
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {pill.label}
-                </div>
-                {pill.sub && (
-                  <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 truncate">
-                    {pill.sub}
-                  </div>
-                )}
-              </div>
             </div>
-            <span className="text-lg font-bold font-mono tracking-tight text-slate-900 dark:text-white shrink-0">
-              {pill.value}
-            </span>
+
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <span className="text-2xl sm:text-[26px] leading-none font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-white">
+                {stat.value}
+              </span>
+              <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate">
+                {stat.sub}
+              </span>
+            </div>
           </motion.div>
         );
       })}

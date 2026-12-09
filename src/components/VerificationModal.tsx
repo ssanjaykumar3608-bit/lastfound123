@@ -22,6 +22,7 @@ import {
   PublicLostFoundItem,
   VerificationSession,
 } from "@/lib/types";
+import { useModalBehavior } from "@/lib/useModalBehavior";
 
 interface VerificationModalProps {
   match: MatchRecord | null;
@@ -181,6 +182,8 @@ export function VerificationModal({
     };
   }, [match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useModalBehavior(Boolean(match && lostItem && foundItem), onClose);
+
   if (!match || !lostItem || !foundItem) return null;
 
   const currentStatus: ItemStatus =
@@ -257,7 +260,15 @@ export function VerificationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="verification-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -275,12 +286,17 @@ export function VerificationModal({
                 #{lostItem.caseCode} ↔ #{foundItem.caseCode} ({match.compositeScore}%)
               </span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+            <h2
+              id="verification-modal-title"
+              className="mt-1 text-lg font-bold text-slate-900 dark:text-white"
+            >
               Ownership Verification &amp; Recovery Handoff
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close verification"
             className="p-2 rounded-lg text-slate-500 hover:bg-white/70 dark:hover:bg-slate-800"
           >
             <X className="w-5 h-5" />
@@ -305,7 +321,7 @@ export function VerificationModal({
                       {reached ? "✓" : idx + 1}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold ${
+                      className={`text-[11px] font-semibold ${
                         reached
                           ? "text-slate-900 dark:text-white"
                           : "text-slate-400"

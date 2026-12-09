@@ -4,10 +4,83 @@
 
 @layer base {
   :root {
-    --bg-grid-color: rgba(148, 163, 184, 0.12);
+    --bg-grid-color: rgba(148, 163, 184, 0.14);
   }
   .dark {
-    --bg-grid-color: rgba(51, 65, 85, 0.25);
+    --bg-grid-color: rgba(51, 65, 85, 0.35);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Soft ambient backdrop behind the whole app */
+  body {
+    background-image: radial-gradient(
+        60rem 30rem at 85% -10%,
+        rgba(59, 102, 245, 0.07),
+        transparent 60%
+      ),
+      radial-gradient(
+        50rem 28rem at -10% 0%,
+        rgba(99, 102, 241, 0.05),
+        transparent 55%
+      );
+    background-repeat: no-repeat;
+  }
+  .dark body {
+    background-image: radial-gradient(
+        60rem 30rem at 85% -10%,
+        rgba(59, 102, 245, 0.14),
+        transparent 60%
+      ),
+      radial-gradient(
+        50rem 28rem at -10% 0%,
+        rgba(99, 102, 241, 0.1),
+        transparent 55%
+      );
+  }
+
+  ::selection {
+    background: rgba(59, 102, 245, 0.25);
+  }
+
+  /* Visible keyboard focus everywhere, without ringing mouse clicks */
+  :focus-visible {
+    outline: 2px solid #3b66f5;
+    outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: #7da2ff;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Shared surface used by dashboard panels and cards */
+  .surface {
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-card dark:border-white/10 dark:bg-slate-900/70 dark:backdrop-blur-sm;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider;
   }
 }
 
@@ -21,10 +94,20 @@
   background-size: 28px 28px;
 }
 
+/* Grid texture that fades out toward the bottom-left of the hero */
+.hero-grid {
+  -webkit-mask-image: radial-gradient(
+    ellipse at top right,
+    #000 0%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -41,6 +124,7 @@
 .leaflet-container {
   font-family: inherit;
   z-index: 1;
+  border-radius: 0.75rem;
 }
 
 .leaflet-div-icon {

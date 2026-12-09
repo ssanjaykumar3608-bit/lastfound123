@@ -160,7 +160,7 @@ export function DetectiveAssistant({
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-3">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -168,7 +168,7 @@ export function DetectiveAssistant({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[76vh] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl flex flex-col overflow-hidden"
+            className="w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[76vh] rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Assistant Header */}
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between gap-2">
@@ -181,7 +181,7 @@ export function DetectiveAssistant({
                     <h3 className="text-xs font-bold tracking-tight truncate">
                       Detective AI Assistant
                     </h3>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-white/20">
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-white/20">
                       {geminiMode === "live" ? "Gemini 2.5" : "Campus AI"}
                     </span>
                   </div>
@@ -308,7 +308,7 @@ export function DetectiveAssistant({
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all hover:-translate-y-0.5"
+        className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-blue-600/95 to-indigo-700/95 hover:from-blue-500 hover:to-indigo-600 backdrop-blur-md text-white text-xs font-bold ring-1 ring-white/25 shadow-xl shadow-blue-600/35 transition-all hover:-translate-y-0.5"
       >
         {isOpen ? (
           <X className="w-4 h-4" />
