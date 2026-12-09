@@ -28,7 +28,9 @@ interface DetectiveStoreData {
 }
 
 const IS_SERVERLESS = Boolean(
-  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+  process.env.VERCEL ||
+    process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME
 );
 const DATA_DIR = IS_SERVERLESS
   ? path.join(os.tmpdir(), "lost-and-found-detective")
